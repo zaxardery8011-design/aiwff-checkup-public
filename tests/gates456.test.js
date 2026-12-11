@@ -40,7 +40,7 @@ test('recent CI with tests counts; CI alone cannot pass', () => {
 });
 
 test('future outputs do not pass', () => assert.equal(fixture([['cron/tick.ps1','runner'],['logs/tick.log','out',-1]])[0].auto,'unknown'));
-test('CLI wires evidence and no-machine keeps root evidence', () => {
+test('CLI 第 4 關近期紀錄只到 unknown，報告需自答', () => {
   const cp = require('child_process');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiwff-v13-cli-'));
   fs.mkdirSync(path.join(dir,'cron')); fs.writeFileSync(path.join(dir,'cron/tick.ps1'),'runner');
@@ -49,12 +49,12 @@ test('CLI wires evidence and no-machine keeps root evidence', () => {
   const r = cp.spawnSync(process.execPath,[path.join(__dirname,'../aiwff_checkup.js'),'--root',dir,'--out',out,'--no-machine','--report'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr);
   const log=JSON.parse(fs.readFileSync(path.join(out,'aiwff_checkup_log.json'),'utf8'));
-  assert.equal(log.checkup_version,'1.3.1'); assert.equal(log.gates[3].auto,'pass');
+  assert.equal(log.checkup_version,'1.3.2'); assert.equal(log.gates[3].auto,'unknown');
   assert.equal(log.brain_type.machine_config_enabled,false);
-  assert.match(fs.readFileSync(path.join(out,'aiwff_checkup_report.md'),'utf8'),/找到近兩天與 runner 同名的非空產出/);
+  assert.match(fs.readFileSync(path.join(out,'aiwff_checkup_report.md'),'utf8'),/有近期紀錄，但它不能證明主要流程會自己跑/);
 });
 
-test('CLI merge keeps evidence pass and conservatively downgrades empty outputs when old scan truncates', () => {
+test('CLI 第 4–6 關有產出不判 pass，截斷缺項維持 unknown', () => {
   const cp = require('child_process');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiwff-v13-merge-'));
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'aiwff-v13-merge-out-'));
@@ -75,8 +75,31 @@ test('CLI merge keeps evidence pass and conservatively downgrades empty outputs 
     return log.gates.slice(3, 6);
   }
   for (const name of outputs) write(name, 'output');
-  assert.ok(run().every(g => g.auto === 'pass' && /incomplete=0/.test(g.evidence)));
+  assert.ok(run().every(g => g.auto === 'unknown'));
+  assert.match(run()[1].evidence, /test_files=1/);
   for (const name of outputs) write(name, '');
   assert.ok(inspectEvidence(dir).every(g => g.auto === 'fail'));
-  assert.ok(run().every(g => g.auto === 'unknown' && /未找到不代表沒有/.test(g.evidence)));
+  assert.ok(run().every(g => g.auto === 'unknown'));
+  assert.match(run()[2].evidence, /未找到不代表沒有/);
+});
+
+
+test('CLI 正本判法：空目錄 fail，線索與非空產出都只到 unknown', () => {
+  const cp = require('child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiwff-canon-'));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'aiwff-canon-out-'));
+  function run() {
+    const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../aiwff_checkup.js'), '--root', dir, '--out', out, '--no-machine', '--report'], {encoding:'utf8'});
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(fs.readFileSync(path.join(out, 'aiwff_checkup_log.json'), 'utf8')).gates.slice(3, 6);
+  }
+  assert.deepEqual(run().map(g => g.auto), ['fail', 'fail', 'fail']);
+  for (const name of ['logs/tick.log', 'tests/a.test.js', 'tasks/job.json']) {
+    const file = path.join(dir, name); fs.mkdirSync(path.dirname(file), {recursive:true}); fs.writeFileSync(file, '');
+  }
+  assert.deepEqual(run().map(g => g.auto), ['unknown', 'unknown', 'unknown']);
+  for (const name of ['logs/tick.log', 'tests/a.test.js', 'test-results.json', 'tasks/job.json', 'codex_bus/to_codex/job.md', 'codex_bus/to_brain/job_reply.md']) {
+    const file = path.join(dir, name); fs.mkdirSync(path.dirname(file), {recursive:true}); fs.writeFileSync(file, 'output');
+  }
+  assert.deepEqual(run().map(g => g.auto), ['unknown', 'unknown', 'unknown']);
 });

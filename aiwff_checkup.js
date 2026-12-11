@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 架構健檢 v1.3.1。零依賴。Windows、macOS、Linux 都能跑。
+// 架構健檢 v1.3.2。零依賴。Windows、macOS、Linux 都能跑。
 // Linux 與 macOS 不查行程擁有者。沒有 --tasklist-file 時，行程名稱是空的。
 // 第 2 關在這兩個系統上不靠行程名稱判斷「作業系統自己的埠」，主要靠固定埠表。
 // 固定埠表（含 22、445、3389，以及 135、139、5040、5357、7680、49664–49670、631、5000、7000）。
@@ -524,7 +524,6 @@ function runCheckup() {
   const answers = readJson(ANSWERS) || {};
   function A(n) { const v = answers[String(n)] || answers['gate' + n]; return v ? String(v).slice(0, 600) : 'not_answered'; }
   function G(n, name, auto, evidence) { return { gate: n, name, auto, evidence, self_answer: A(n) }; }
-  const evidenceGates = require('./evidence').inspectEvidence(ROOT);
   const scanTruncated = scan.truncated || ruleScan.truncated;
   const aiBoundary = !allRulesFiles.length ? (scanTruncated ? 'unknown' : 'fail')
     : (denyCount || hookEvents.has('PreToolUse')) ? 'pass' : 'unknown';
@@ -538,13 +537,17 @@ function runCheckup() {
       `AI 邊界（規則／deny／hook）=${aiBoundary} 機器暴露面（埠）=${machineExposure} root_rules=${rootRulesFiles.length} machine_rules=${machineRulesFiles.length} root_deny=${rootDenyCount} machine_deny=${machineDenyCount} root_PreToolUse_event_present=${rootPreToolUseCount} root_PreToolUse_hook=${rootPreToolUseCount} machine_PreToolUse_event_present=${machinePreToolUseCount} machine_PreToolUse_hook=${machinePreToolUseCount} root_listen_all_if_non_os=0 machine_listen_all_if_non_os=${ports.available ? ports.all_interfaces_non_os : 'n/a'} root_tailnet=0 machine_tailnet=${ports.available ? ports.tailnet_only : 'n/a'} root_os_owned=0 machine_os_owned=${ports.available ? ports.os_owned_count : 'n/a'}`),
     G(3, '有記憶', memoryFiles.size > 0 ? 'pass' : 'fail',
       `root_memory_files=${rootMemoryFiles.size} machine_memory_files=${machineMemoryFiles.size} root_auto_memory_dirs=${rootMemDirsFromConfig} machine_auto_memory_dirs=${machineMemDirs}`),
-    ...evidenceGates.map(g => G(g.gate, g.name, g.auto, g.evidence)),
+    G(4, '有活路徑', recentLogs.length ? 'unknown' : 'fail',
+      `近 48h 有更新的 log/jsonl=${recentLogs.length}（有 log 只代表有東西在跑，主路徑要看 self_answer）`),
+    G(5, '會驗證不吃自報', testFiles ? 'unknown' : 'fail',
+      `test_files=${testFiles}（自動偵測不判過，需人看讀回證據${scan.truncated ? '；總走訪已截斷，計數可能是下限' : ''}）`),
+    G(6, '會派工給副腦', subagent_defs || queueDirs.length || brain.other_engines_on_path.length ? 'unknown' : 'fail',
+      `root_subagents=${rootSubagentDefs} machine_subagents=${machineSubagentDefs} root_queue_dirs=${queueDirs.length} machine_queue_dirs=0 root_engines=0 machine_engines=${brain.other_engines_on_path.length} root_result_files=${resultFiles} machine_result_files=0`),
     G(7, '治理閘上線', hookEvents.has('PreToolUse') || denyCount ? 'pass' : 'fail',
       `root_PreToolUse_event_present=${rootPreToolUseCount} root_PreToolUse_hook=${rootPreToolUseCount} machine_PreToolUse_event_present=${machinePreToolUseCount} machine_PreToolUse_hook=${machinePreToolUseCount} root_deny=${rootDenyCount} machine_deny=${machineDenyCount} root_allow=${rootAllowCount} machine_allow=${machineAllowCount}`),
     G(8, '會員／對外平台', 'manual_only', '自動偵測不涵蓋，只看 self_answer')
   ];
 
-  gates[3].evidence += `；近 48h 有更新的 log/jsonl=${recentLogs.length}（獨立淺掃，不作 runner 配對證據）`;
   gates[1].subchecks = { ai_boundary: { auto: aiBoundary }, machine_exposure: { auto: machineExposure } };
   for (const g of gates) {
     if (scanTruncated && g.auto === 'fail' && !(g.gate === 2 && machineExposure === 'fail')) {
@@ -552,15 +555,11 @@ function runCheckup() {
       g.evidence += '；scan_truncated=true，走訪截斷，未找到不代表沒有';
     }
   }
-  for (const g of gates.filter(g => [4, 5, 6].includes(g.gate))) {
-    if (scanTruncated && g.auto === 'unknown' && !g.evidence.includes('未找到不代表沒有'))
-      g.evidence += '；scan_truncated=true，舊走訪截斷，未找到不代表沒有；新證據完整性見 incomplete';
-  }
   if (scanTruncated && !allRulesFiles.length) gates[1].evidence += '；scan_truncated=true，規則未找到不代表沒有';
   for (const g of [gates[1], gates[6]]) g.evidence += '；PreToolUse_event_present 是事件鍵有無（0/1），舊 PreToolUse_hook deprecated，非 hook 數量';
 
   const log = {
-    schema: SCHEMA, checkup_version: '1.3.1', generated_at: new Date().toISOString(), elapsed_ms: 0,
+    schema: SCHEMA, checkup_version: '1.3.2', generated_at: new Date().toISOString(), elapsed_ms: 0,
     machine, brain_type: brain, memory_rules, dispatch, ports, gates,
     first_auto_gap: (gates.find(g => g.auto === 'fail') || {}).gate || null,
     scan_truncated: scanTruncated, scanned_entries: scan.entries.length,
