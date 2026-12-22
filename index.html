@@ -18,84 +18,170 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"aiwff-checkup","url":"https://zaxardery8011-design.github.io/aiwff-checkup-public/","description":"在你自己的電腦跑的離線八關健檢。不上傳。會誤判。交給我的只有固定回報塊。","inLanguage":"zh-Hant-TW","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","isAccessibleForFree":true}</script>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f6f5f2;
-      --text: #1c1915;
-      --line: #d5cfc3;
-      --link: #0b3d6e;
-      --code-bg: #efece4;
-      --band: #e7f0ea;
-      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #141716;
-        --text: #e8e6e1;
-        --line: #3a4442;
-        --link: #9ec9ef;
-        --code-bg: #1c2423;
-        --band: #1a2824;
-      }
+      color-scheme: dark;
+      --metal-ink: #101715;
+      --metal-ink-raise: #182120;
+      --metal-ink-sunk: #131b1a;
+      --metal-edge: #2a3634;
+      --metal-face: #E8E6E1;
+      --metal-face-dim: #A9A7A1;
+      --fg-2: #8F8D88;
+      --hairline: rgba(232, 230, 225, 0.14);
+      --arc-orange: #E08A70;
+      --temper-gold: #D4A463;
+      --temper-band: linear-gradient(90deg, #D4A463, #6FBFA5);
+      --sans: "Geist", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, "Noto Sans TC", "Microsoft JhengHei", monospace;
+      --grid: rgba(143, 141, 136, 0.55);
+      --label: 11.5rem;
+      --head: 9rem;
+      /* 拉絲不鏽鋼：只有橫向細紋的雜訊，顏色是 metal-face 低透明度 */
+      --brushed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.8' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.91 0 0 0 0 0.902 0 0 0 0 0.882 0.5 0 0 0 -0.17'/%3E%3C/filter%3E%3Crect width='1200' height='240' filter='url(%23b)'/%3E%3C/svg%3E");
+      font-family: var(--sans);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
+      background: var(--metal-ink);
+      color: var(--metal-face);
+      line-height: 1.75;
       font-size: 1rem;
     }
+    /* 頁首一片拉絲鋼，下緣收回火色帶；標題疊在上面 */
+    body::before {
+      content: "";
+      display: block;
+      height: var(--head);
+      margin-bottom: calc(-1 * var(--head));
+      background:
+        var(--temper-band) 0 100% / 100% 8px no-repeat,
+        var(--brushed) 0 0 / 1200px 240px,
+        var(--metal-edge);
+    }
     main {
-      max-width: 40rem;
+      max-width: 64rem;
       margin: 0 auto;
-      padding: 1.25rem 1rem 3rem;
+      padding: 0 2rem 4rem;
     }
-    h1 { font-size: clamp(1.45rem, 4vw, 1.85rem); line-height: 1.3; margin: 0 0 0.6rem; }
-    h2 { font-size: 1.15rem; line-height: 1.35; margin: 1.6rem 0 0.5rem; }
-    p, li { margin: 0.45rem 0; }
-    a { color: var(--link); }
-    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-    ol, ul { padding-left: 1.25rem; }
-    code {
-      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-      font-size: 0.92em;
-    }
-    .lead {
-      background: var(--band);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 0.8rem 1rem;
-    }
+    h1 { display: flex; align-items: center; height: var(--head); padding-bottom: 8px; font-size: 3.25rem; font-weight: 800; line-height: 1.2; margin: 0 0 2rem; }
+    h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.5; margin: 0; }
+    p { margin: 0; }
+    a { color: var(--arc-orange); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    a:hover { color: var(--metal-face); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--metal-face); outline-offset: 3px; }
+    code { font-family: var(--mono); font-size: 0.92em; white-space: nowrap; }
     pre {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      margin: 0.6rem 0 0;
-      padding: 0.9rem 1rem;
-      background: var(--code-bg);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      margin: 0;
+      background: var(--metal-ink-sunk);
+      color: var(--metal-face);
+      border: 1px solid var(--metal-edge);
+      font-family: var(--mono);
       font-size: 0.95rem;
-      line-height: 1.55;
+      line-height: 1.75;
     }
-    footer { margin-top: 2rem; font-size: 0.95rem; }
+
+    /* 整頁照檢驗單排：左邊欄名，右邊內容，中間細線 */
+    main, #for-ai { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); }
+    main > *, #for-ai > * { grid-column: 1 / -1; min-width: 0; }
+    main > h2, #for-ai > h2 { grid-column: 1; padding: 1.4rem 0.5rem 1.4rem 0; border-top: 1px solid var(--fg-2); }
+    main > h2 ~ p, #for-ai > p { grid-column: 2; }
+    main > h2 ~ p, #for-ai > p { padding: 0 0 1.1rem 1.75rem; border-left: 1px solid var(--hairline); }
+    main > h2 + p, #for-ai > h2 + p { padding-top: 1.4rem; border-top: 1px solid var(--fg-2); }
+
+    /* 最快那一段 */
     .quick {
-      border: 2px solid var(--text);
-      border-radius: 12px;
-      padding: 0.4rem 1rem 1rem;
-      margin: 1rem 0 1.4rem;
+      background: var(--metal-ink-raise);
+      border: 1px solid var(--metal-edge);
+      padding: 1.75rem 2rem 2rem;
     }
+    .quick h2 { font-size: 1.45rem; margin-bottom: 0.75rem; }
+    .quick ol { margin: 0; padding-left: 1.75rem; }
+    .quick li { margin: 0.5rem 0; padding-left: 0.4rem; }
+    .quick li::marker { font-family: var(--mono); font-weight: 700; color: var(--metal-face-dim); }
+    #say-this { margin-top: 1rem; padding: 1.1rem 1.25rem; font-size: 1.05rem; }
     #copy-say {
-      margin-top: 0.6rem;
-      min-height: 44px;
-      padding: 0 1.2rem;
-      font-size: 1rem;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--band);
-      color: var(--text);
+      margin: 1rem 0 1.25rem;
+      min-height: 48px;
+      padding: 0.5rem 1.75rem;
+      font: 700 1.05rem/1.4 var(--sans);
+      border: 0;
+      border-radius: 3px;
+      background: var(--temper-gold);
+      color: var(--metal-ink);
       cursor: pointer;
+    }
+    #copy-say:hover { background: var(--metal-face); }
+    #copy-say:active { transform: translateY(1px); }
+    .quick ol + p { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hairline); color: var(--metal-face-dim); }
+    .lead { margin: 2rem 0 3.25rem; padding: 1.1rem 0; border: solid var(--fg-2); border-width: 1px 0; font-size: 1.1rem; }
+
+    /* 八關檢驗表 */
+    main > h2:has(+ ol) { grid-column: 1 / -1; border-top: 0; padding: 0 0 1rem; font-size: 1.75rem; font-weight: 800; }
+    main > ol {
+      list-style: none;
+      counter-reset: gate;
+      margin: 0;
+      padding: 0;
+      border: 5px double var(--fg-2);
+      border-top-color: transparent;
+      border-bottom: 0;
+      background: var(--temper-band) 0 0 / 100% 5px no-repeat border-box;
+    }
+    main > ol > li {
+      counter-increment: gate;
+      display: grid;
+      grid-template-columns: 3.5rem 12rem minmax(0, 1fr);
+      border-top: 1px solid var(--grid);
+      line-height: 1.8rem;
+    }
+    main > ol > li:first-child { border-top: 0; }
+    main > ol > li::before {
+      content: counter(gate);
+      padding: 0.85rem 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--metal-face-dim);
+      background: var(--metal-ink-raise);
+    }
+    main > ol > li > * { padding: 0.85rem 1.25rem; border-left: 1px solid var(--grid); }
+    main > ol b { font-size: 1.15rem; font-weight: 700; }
+    main > ol + p {
+      grid-column: 1 / -1;
+      margin-bottom: 3rem;
+      padding: 1.1rem 1.25rem;
+      border: 5px double var(--fg-2);
+      border-top: 1px solid var(--fg-2);
+    }
+
+    #for-ai > pre { padding: 1.4rem; font-size: 0.9375rem; border-top-color: var(--fg-2); }
+    footer { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--fg-2); color: var(--metal-face-dim); font-size: 0.95rem; }
+
+    @media (max-width: 47.99rem) {
+      :root { --head: 6.5rem; }
+      main { padding: 0 1rem 3rem; }
+      main, #for-ai { grid-template-columns: minmax(0, 1fr); }
+      main > h2, #for-ai > h2, main > h2 ~ p, #for-ai > p { grid-column: 1; }
+      main > h2, #for-ai > h2 { padding: 1.25rem 0 0.5rem; font-size: 1.3rem; }
+      main > h2 ~ p, #for-ai > p { padding: 0 0 1rem; border-left: 0; }
+      main > h2 + p, #for-ai > h2 + p { padding-top: 0; border-top: 0; }
+      h1 { font-size: 2.4rem; margin-bottom: 1.25rem; }
+      .quick { padding: 1.25rem 1rem 1.25rem; }
+      .quick h2 { font-size: 1.3rem; }
+      .quick ol { padding-left: 1.75rem; }
+      .quick li { padding-left: 0.1rem; }
+      #say-this { padding: 0.9rem 1rem; font-size: 1rem; }
+      #copy-say { width: 100%; }
+      .lead { margin: 1.5rem 0 2.25rem; padding: 1rem 0; }
+      main > h2:has(+ ol) { font-size: 1.5rem; padding-bottom: 0.75rem; }
+      main > ol > li { grid-template-columns: 3rem minmax(0, 1fr); }
+      main > ol > li::before { grid-row: 1 / span 2; padding: 0.75rem 0; }
+      main > ol > li > * { grid-column: 2; padding: 0 0.9rem 0.8rem; }
+      main > ol > li > b { padding: 0.75rem 0.9rem 0.15rem; }
+      main > ol + p { padding: 0.9rem; margin-bottom: 2rem; border: 5px double var(--fg-2); border-top: 1px solid var(--fg-2); }
+      #for-ai > pre { padding: 1rem; }
     }
   </style>
 </head>
@@ -120,14 +206,14 @@
 
   <h2>八關是什麼</h2>
   <ol>
-    <li>能跑工具。看主程式在不在這台。</li>
-    <li>有邊界。看有沒有規則，對外埠是不是關的。</li>
-    <li>有記憶。看有沒有記下來的檔。</li>
-    <li>有活路徑。掃描只數近兩天改過的紀錄檔，這個數不判過。有沒有會自己跑的流程，看自答。</li>
-    <li>會驗證不吃自報。掃描只數測試檔名，這個數不判過。有沒有讀回結果，看自答。</li>
-    <li>會派工給副腦。掃描只數副腦定義、佇列資料夾名或程式名，這個數不判過。有沒有真的派出去，看自答。</li>
-    <li>治理閘上線。看有沒有擋下來的紀錄。</li>
-    <li>會員／對外平台。要人來答。</li>
+    <li><b>能跑工具。</b><span>看主程式在不在這台。</span></li>
+    <li><b>有邊界。</b><span>看有沒有規則，對外埠是不是關的。</span></li>
+    <li><b>有記憶。</b><span>看有沒有記下來的檔。</span></li>
+    <li><b>有活路徑。</b><span>掃描只數近兩天改過的紀錄檔，這個數不判過。有沒有會自己跑的流程，看自答。</span></li>
+    <li><b>會驗證不吃自報。</b><span>掃描只數測試檔名，這個數不判過。有沒有讀回結果，看自答。</span></li>
+    <li><b>會派工給副腦。</b><span>掃描只數副腦定義、佇列資料夾名或程式名，這個數不判過。有沒有真的派出去，看自答。</span></li>
+    <li><b>治理閘上線。</b><span>看有沒有擋下來的紀錄。</span></li>
+    <li><b>會員／對外平台。</b><span>要人來答。</span></li>
   </ol>
   <p><code>pass</code> 是過，<code>fail</code> 是沒過。<code>unknown</code> 與 <code>manual_only</code> 不是過。先看第一個 <code>fail</code>。沒有 <code>fail</code> 時，第一個缺口是空的。<code>unknown</code> 與 <code>manual_only</code> 不會寫進那個欄位。我不打總分。</p>
 
