@@ -12,5 +12,5 @@ answers_file：checkup_answers.json。自評開頭是「過」且 auto 是 fail�
 | 4 有活路徑 | unknown 主路徑還沒對上 | unknown | 無法比 |
 | 5 會驗證不吃自報 | unknown 還沒看到讀回 | unknown | 無法比 |
 | 6 會派工給副腦 | pass 有把工作派出去 | unknown | 無法比 |
-| 7 治理閘上線 | pass 有擋下的紀錄 | pass | 一致 |
+| 7 治理閘上線 | pass 設定裡有會先擋下來的規則 | pass | 一致 |
 | 8 會員／對外平台 | unknown 對外平台還沒做 | manual_only | 無法比 |

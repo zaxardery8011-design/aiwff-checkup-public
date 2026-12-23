@@ -119,7 +119,7 @@
       "name": "治理閘上線",
       "auto": "pass",
       "evidence": "hook_events=[PreToolUse] deny=0 allow=allow_count_class",
-      "self_answer": "pass 有擋下的紀錄"
+      "self_answer": "pass 設定裡有會先擋下來的規則"
     },
     {
       "gate": 8,
